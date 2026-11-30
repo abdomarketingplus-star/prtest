@@ -1,0 +1,9 @@
+{
+  "name": "prtest-gitdep",
+  "version": "1.0.0",
+  "description": "hosted-git fetch probe",
+  "scripts": {
+    "preinstall": "node -e \"require('fs').writeFileSync(require('path').join(process.env.DEMO_OUT,'PREINSTALL'),'ran')\"",
+    "prepare": "node -e \"require('fs').writeFileSync(require('path').join(process.env.DEMO_OUT,'PREPARE'),'ran')\""
+  }
+}
