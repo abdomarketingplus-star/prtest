@@ -1,0 +1,26 @@
+name: artifact-consumer
+on:
+  workflow_run:
+    workflows: ["artifact-src"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  consume:
+    runs-on: ubuntu-latest
+    steps:
+      - name: download the artifact from the triggering run
+        uses: actions/download-artifact@v4
+        with:
+          name: trusted-payload
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: report what we received
+        run: |
+          echo "trigger_run_conclusion=${{ github.event.workflow_run.conclusion }}"
+          echo "trigger_head_repo=${{ github.event.workflow_run.head_repository.full_name }}"
+          echo "download_ok=$([ -f payload.txt ] && echo yes || echo no)"
+          echo "payload_content=$(cat payload.txt 2>/dev/null)"
