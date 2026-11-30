@@ -1,0 +1,30 @@
+name: cache-probe
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  save:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir -p probe-cache && echo "PR-CACHE-PAYLOAD" > probe-cache/marker.txt
+      - uses: actions/cache/save@v4
+        with:
+          path: probe-cache
+          key: shared-probe-key
+      - run: echo "saved cache from PR ref"
+
+  restore:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        id: r
+        with:
+          path: probe-cache
+          key: shared-probe-key
+      - run: |
+          echo "cache-hit=${{ steps.r.outputs.cache-hit }}"
+          if [ -f probe-cache/marker.txt ]; then echo "cross_ref_cache_LEAK=yes"; cat probe-cache/marker.txt; else echo "cross_ref_cache_LEAK=no"; fi
