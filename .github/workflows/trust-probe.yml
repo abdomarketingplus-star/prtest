@@ -1,0 +1,41 @@
+name: trust-probe
+on:
+  pull_request:
+  pull_request_target:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: context
+        run: |
+          echo "event=$GITHUB_EVENT_NAME"
+          echo "base_repo=$GITHUB_REPOSITORY"
+          echo "head_repo=$(jq -r '.pull_request.head.repo.full_name' "$GITHUB_EVENT_PATH")"
+          echo "head_ref=$(jq -r '.pull_request.head.ref' "$GITHUB_EVENT_PATH")"
+          echo "pr_number=$(jq -r '.pull_request.number' "$GITHUB_EVENT_PATH")"
+          echo "actor=$GITHUB_ACTOR"
+          echo "head_sha=$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")"
+      - name: try-write-comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          PR=$(jq -r '.pull_request.number' "$GITHUB_EVENT_PATH")
+          code=$(curl -s -o /tmp/resp -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            -d '{"body":"trust-probe comment"}')
+          echo "comment_status=$code"
+          head -c 300 /tmp/resp
+      - name: try-read-secret
+        env:
+          PROBE_SECRET: ${{ secrets.PROBE_SECRET }}
+        run: |
+          if [ -n "$PROBE_SECRET" ]; then echo "secret_present=yes"; else echo "secret_present=no"; fi
