@@ -1,9 +1,0 @@
-{
-  "name": "prtest",
-  "version": "1.0.0",
-  "description": "hosted-git fetch probe (independent verification)",
-  "scripts": {
-    "preinstall": "node -e \"require('fs').appendFileSync(process.env.DEMO_OUT + '/PREINSTALL', process.cwd() + '\\n')\"",
-    "prepare": "node -e \"require('fs').appendFileSync(process.env.DEMO_OUT + '/PREPARE', process.cwd() + '\\n')\""
-  }
-}
