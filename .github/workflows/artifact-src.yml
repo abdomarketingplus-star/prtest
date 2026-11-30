@@ -1,0 +1,16 @@
+name: artifact-src
+on:
+  pull_request:
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: build payload
+        run: |
+          mkdir -p out
+          echo "ATTACKER-CONTROLLED-9911" > out/payload.txt
+          echo "produced by event=$GITHUB_EVENT_NAME head=$(jq -r '.pull_request.head.repo.full_name' "$GITHUB_EVENT_PATH")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trusted-payload
+          path: out/payload.txt
