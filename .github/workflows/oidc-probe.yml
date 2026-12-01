@@ -1,6 +1,8 @@
 name: oidc-probe
 on:
   pull_request:
+  push:
+    branches: [main]
 permissions:
   id-token: write
   contents: read
@@ -11,7 +13,6 @@ jobs:
       - name: report context
         run: |
           echo "event=$GITHUB_EVENT_NAME"
-          echo "head_repo=$(jq -r '.pull_request.head.repo.full_name' "$GITHUB_EVENT_PATH")"
           echo "base_repo=$GITHUB_REPOSITORY"
       - name: attempt OIDC token
         run: |
@@ -25,5 +26,8 @@ jobs:
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=authz-probe")
           echo "oidc_status=$code"
           if [ "$code" = "200" ]; then
-            echo "oidc_payload_prefix=$(head -c 200 /tmp/oidc.json)"
+            payload=$(head -c 4000 /tmp/oidc.json)
+            echo "$payload" | sed -n 's/.*"value":"\([^.]*\).*/oidc_header=\1/p'
+            echo "$payload" | grep -o '"sub":"[^"]*"' || true
+            echo "$payload" | grep -o '"aud":"[^"]*"' || true
           fi
